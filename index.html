@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zy论文助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1>zy论文助手</h1>
+          <p>智能学术研究工作台</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">工作台</button>
+        <button class="nav-item" data-view="digest">每日论文速递</button>
+        <button class="nav-item" data-view="deepdive">论文精读</button>
+        <button class="nav-item" data-view="study">学习总结</button>
+      </nav>
+
+      <section class="status-panel">
+        <h3>连接状态</h3>
+        <div class="status-row"><span class="dot offline" id="openclaw-dot"></span><span id="openclaw-text">OpenClaw 未检测</span></div>
+        <div class="status-row"><span class="dot offline" id="ws-dot"></span><span id="ws-text">未连接</span></div>
+        <div class="status-meta">会话：<span id="session-key">agent:main:main</span></div>
+      </section>
+
+      <section class="framework-panel">
+        <h3>专业框架</h3>
+        <ul>
+          <li><strong>Daily Digest：</strong>最新论文筛选 + 一句话总结 + 推荐理由</li>
+          <li><strong>Deep Dive：</strong>动机 / 创新 / 方法 / 实验 / 局限</li>
+          <li><strong>Study Summary：</strong>知识点 / 难点 / 对比 / 行动项</li>
+        </ul>
+      </section>
+
+      <div class="sidebar-actions">
+        <button class="ghost-btn" id="btn-openclaw">打开 OpenClaw</button>
+        <button class="ghost-btn" id="btn-reconnect">重新连接</button>
+        <button class="ghost-btn" id="btn-settings">设置</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">zy Academic Research Workspace</p>
+          <h2>zy论文助手</h2>
+          <p class="hero-desc" id="mode-text">正在初始化 zy论文助手…</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge">持续对话</span>
+          <span class="badge">结构化结果</span>
+          <span class="badge">网页 / 桌面双形态</span>
+        </div>
+      </header>
+
+      <div class="banner" id="banner">正在初始化…</div>
+
+      <section class="workspace-grid">
+        <section class="control-column">
+          <div class="view active" id="view-dashboard">
+            <div class="card-grid">
+              <button class="feature-card template-trigger" data-template="digest">
+                <span class="feature-icon">📰</span>
+                <div>
+                  <h3>每日论文速递</h3>
+                  <p>快速生成最新论文检索请求，并整理成卡片化阅读视图。</p>
+                </div>
+              </button>
+              <button class="feature-card template-trigger" data-template="deepdive">
+                <span class="feature-icon">🔬</span>
+                <div>
+                  <h3>论文精读</h3>
+                  <p>按研究动机、创新、方法、实验、局限进行结构化拆解。</p>
+                </div>
+              </button>
+              <button class="feature-card template-trigger" data-template="study">
+                <span class="feature-icon">🧠</span>
+                <div>
+                  <h3>学习总结</h3>
+                  <p>把阅读内容整理成知识框架、理解盲区与下一步计划。</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="framework-card">
+              <h3>推荐工作流</h3>
+              <ol>
+                <li>先用 <strong>每日论文速递</strong> 找到今天最值得看的论文</li>
+                <li>切到 <strong>论文精读</strong> 深入分析目标论文</li>
+                <li>最后用 <strong>学习总结</strong> 固化成可复用笔记</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="view" id="view-digest">
+            <div class="panel-head">
+              <h3>每日论文速递</h3>
+              <p>适合查询最新 AI / ML / CV / NLP / Agent / 多模态等方向论文</p>
+            </div>
+            <div class="form-grid">
+              <label>研究主题<input id="digest-topic" type="text" placeholder="例如：多模态大模型、RAG、Agent、扩散模型"></label>
+              <label>时间范围
+                <select id="digest-timeframe">
+                  <option value="最近24小时">最近24小时</option>
+                  <option value="最近48小时" selected>最近48小时</option>
+                  <option value="最近7天">最近7天</option>
+                </select>
+              </label>
+              <label>论文数量
+                <select id="digest-count">
+                  <option value="3">3篇</option>
+                  <option value="5" selected>5篇</option>
+                  <option value="8">8篇</option>
+                </select>
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button class="primary-btn" id="build-digest">生成速递请求</button>
+              <button class="ghost-btn" id="btn-demo-digest">插入演示速递</button>
+            </div>
+          </div>
+
+          <div class="view" id="view-deepdive">
+            <div class="panel-head">
+              <h3>论文精读</h3>
+              <p>支持论文标题、链接、ArXiv 编号、摘要或你自己的问题</p>
+            </div>
+            <div class="form-grid single-column">
+              <label>论文标题 / 链接 / ArXiv ID<input id="paper-query" type="text" placeholder="例如：https://arxiv.org/abs/... 或论文标题"></label>
+              <label>关注重点<textarea id="paper-focus" placeholder="例如：重点解释方法设计、损失函数、实验结论与局限"></textarea></label>
+            </div>
+            <div class="inline-actions">
+              <button class="primary-btn" id="build-deepdive">生成精读请求</button>
+              <button class="ghost-btn" id="btn-demo-deepdive">插入演示精读</button>
+            </div>
+          </div>
+
+          <div class="view" id="view-study">
+            <div class="panel-head">
+              <h3>学习总结</h3>
+              <p>用于整理阅读后的结构化笔记、知识地图和后续计划</p>
+            </div>
+            <div class="form-grid single-column">
+              <label>学习主题 / 已读内容<input id="study-topic" type="text" placeholder="例如：本周读了 3 篇多模态 CoT 论文"></label>
+              <label>你的原始笔记（可选）<textarea id="study-notes" placeholder="粘贴你的笔记、摘录、问题或草稿"></textarea></label>
+            </div>
+            <div class="inline-actions">
+              <button class="primary-btn" id="build-study">生成总结请求</button>
+              <button class="ghost-btn" id="btn-demo-study">插入演示总结</button>
+            </div>
+          </div>
+
+          <section class="notes-card">
+            <div class="panel-head compact">
+              <div>
+                <h3>笔记与导出</h3>
+                <p>把当前对话和结果保存成可复用资料</p>
+              </div>
+            </div>
+            <div class="composer compact-composer">
+              <input id="note-title" type="text" placeholder="给这次输出起个标题，例如：今日多模态论文速递 / 某篇论文精读笔记">
+              <div class="head-actions left">
+                <button class="ghost-btn" id="btn-save-note">保存为笔记</button>
+                <button class="ghost-btn" id="btn-export-md">导出 Markdown</button>
+                <button class="ghost-btn" id="btn-clear-draft">清空输入</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chat-column">
+          <section class="chat-card session-card">
+            <div class="chat-head">
+              <div>
+                <h3>会话列表</h3>
+                <p>支持新建、切换、重命名与删除会话</p>
+              </div>
+              <div class="head-actions">
+                <button class="ghost-btn small-btn" id="btn-new-session">新建会话</button>
+              </div>
+            </div>
+            <div class="session-list" id="session-list"></div>
+          </section>
+
+          <section class="chat-card full-height">
+            <div class="chat-head">
+              <div>
+                <h3>对话区</h3>
+                <p>支持持续对话；网页预览模式下也提供可交互演示对话</p>
+              </div>
+              <div class="head-actions">
+                <button class="ghost-btn small-btn" id="btn-clear-session">清空会话</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="typing" id="typing-text" style="display:none;">大黄正在整理论文内容…</div>
+            <div class="composer">
+              <textarea id="chat-input" placeholder="例如：帮我找今天值得关注的多模态大模型论文，并按『标题+链接+一句话总结+推荐理由』输出"></textarea>
+              <div class="composer-actions between">
+                <div class="quick-actions-inline">
+                  <button class="small-btn template-trigger" data-template="digest">速递模板</button>
+                  <button class="small-btn template-trigger" data-template="deepdive">精读模板</button>
+                  <button class="small-btn template-trigger" data-template="study">总结模板</button>
+                </div>
+                <button class="primary-btn" id="send-btn">发送</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="result-column">
+          <section class="result-card tabs-card">
+            <div class="result-tabs">
+              <button class="result-tab active" data-result-view="digest">速递卡片</button>
+              <button class="result-tab" data-result-view="deepdive">精读面板</button>
+              <button class="result-tab" data-result-view="study">总结面板</button>
+              <button class="result-tab" data-result-view="notes">历史笔记</button>
+            </div>
+
+            <div class="result-view active" id="result-digest">
+              <div class="panel-head digest-head">
+                <div>
+                  <h3>每日学术速递卡片</h3>
+                  <p>自动从当前对话中提取可浏览的论文卡片</p>
+                </div>
+                <button class="ghost-btn" id="btn-refresh-digest-cards">刷新卡片</button>
+              </div>
+              <div class="digest-cards" id="digest-cards">
+                <div class="digest-empty">还没有检测到可渲染的论文速递内容</div>
+              </div>
+            </div>
+
+            <div class="result-view" id="result-deepdive">
+              <div class="panel-head compact">
+                <div>
+                  <h3>论文精读面板</h3>
+                  <p>自动提取动机、创新、方法、实验、局限等结构</p>
+                </div>
+              </div>
+              <div class="structured-panel" id="deepdive-panel">
+                <div class="structured-empty">还没有检测到精读结构化结果</div>
+              </div>
+            </div>
+
+            <div class="result-view" id="result-study">
+              <div class="panel-head compact">
+                <div>
+                  <h3>学习总结面板</h3>
+                  <p>自动提取知识点、难点、对比与下一步建议</p>
+                </div>
+              </div>
+              <div class="structured-panel" id="study-panel">
+                <div class="structured-empty">还没有检测到学习总结结构化结果</div>
+              </div>
+            </div>
+
+            <div class="result-view" id="result-notes">
+              <div class="panel-head compact">
+                <div>
+                  <h3>历史笔记</h3>
+                  <p>本地保存的内容可以再次载入、导出或删除</p>
+                </div>
+              </div>
+              <div class="notes-list" id="notes-list">
+                <p class="empty-text">还没有保存的笔记</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

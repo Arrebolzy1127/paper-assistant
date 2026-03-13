@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设置 - Paper Assistant</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(180deg, #09101f 0%, #0b1020 100%);
+      color: #edf2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap {
+      width: min(640px, 100%);
+      background: rgba(16, 23, 45, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.desc { margin: 0 0 20px; color: #a6b0d1; }
+    .section { margin-bottom: 22px; }
+    .section h3 { margin: 0 0 12px; font-size: 15px; }
+    label { display: grid; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+    input, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(21, 30, 58, 0.96);
+      color: #edf2ff;
+      padding: 12px 14px;
+      outline: none;
+      font: inherit;
+    }
+    input:focus {
+      border-color: rgba(124,140,255,0.5);
+      box-shadow: 0 0 0 3px rgba(124,140,255,0.12);
+    }
+    .meta {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #a6b0d1;
+      margin-bottom: 14px;
+    }
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .toggle:last-child { border-bottom: none; }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .secondary { background: rgba(255,255,255,0.06); color: #edf2ff; }
+    .primary { background: linear-gradient(135deg, #6d7cff, #31d0b7); color: white; font-weight: 600; }
+    .ok { margin-top: 12px; color: #34d399; opacity: 0; transition: opacity .2s ease; }
+    .ok.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>⚙️ 设置</h1>
+    <p class="desc">配置 OpenClaw 连接、会话键和桌面启动行为。</p>
+
+    <div class="section">
+      <h3>连接配置</h3>
+      <label>OpenClaw 地址
+        <input id="openclaw-url" type="url" placeholder="http://127.0.0.1:18789">
+      </label>
+      <div class="meta">当前 WebSocket 地址：<span id="ws-url-chip">ws://127.0.0.1:18789/</span></div>
+      <label>启动命令
+        <input id="openclaw-cmd" type="text" placeholder="openclaw">
+      </label>
+      <label>会话键
+        <input id="session-key" type="text" placeholder="agent:main:main">
+      </label>
+      <div class="meta">Gateway Token：<span id="gateway-token-chip">未检测到 token</span></div>
+    </div>
+
+    <div class="section">
+      <h3>快捷键与行为</h3>
+      <label>全局快捷键
+        <input id="global-shortcut" type="text" placeholder="CommandOrControl+Shift+D" readonly>
+      </label>
+      <div class="toggle"><span>开机自启动</span><input id="auto-start" type="checkbox"></div>
+      <div class="toggle"><span>最小化到托盘</span><input id="minimize-to-tray" type="checkbox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" onclick="window.close()">取消</button>
+      <button class="primary" onclick="saveSettings()">保存</button>
+    </div>
+    <div class="ok" id="save-status">设置已保存</div>
+  </div>
+
+  <script>
+    let config = {};
+    let electronAPI = null;
+    let recordingShortcut = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.electronAPI) return;
+      electronAPI = window.electronAPI;
+      config = await electronAPI.getConfig();
+      loadSettings();
+    });
+
+    function computeWsUrl(baseUrl) {
+      try {
+        const url = new URL(baseUrl || 'http://127.0.0.1:18789');
+        url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+        url.pathname = '/';
+        url.search = '';
+        url.hash = '';
+        return url.toString();
+      } catch {
+        return '地址无效';
+      }
+    }
+
+    function loadSettings() {
+      document.getElementById('openclaw-url').value = config.openclawUrl || 'http://127.0.0.1:18789';
+      document.getElementById('openclaw-cmd').value = config.openclawCommand || 'openclaw';
+      document.getElementById('session-key').value = config.sessionKey || 'agent:main:main';
+      document.getElementById('global-shortcut').value = config.globalShortcut || 'CommandOrControl+Shift+D';
+      document.getElementById('auto-start').checked = !!config.autoStart;
+      document.getElementById('minimize-to-tray').checked = config.minimizeToTray !== false;
+      document.getElementById('ws-url-chip').textContent = config.wsUrl || computeWsUrl(config.openclawUrl);
+      document.getElementById('gateway-token-chip').textContent = config.hasGatewayToken ? (config.gatewayTokenMasked || '已检测到 token') : '未检测到 token';
+    }
+
+    async function saveSettings() {
+      const nextConfig = {
+        openclawUrl: document.getElementById('openclaw-url').value.trim(),
+        openclawCommand: document.getElementById('openclaw-cmd').value.trim(),
+        sessionKey: document.getElementById('session-key').value.trim() || 'agent:main:main',
+        globalShortcut: document.getElementById('global-shortcut').value.trim() || 'CommandOrControl+Shift+D',
+        autoStart: document.getElementById('auto-start').checked,
+        minimizeToTray: document.getElementById('minimize-to-tray').checked
+      };
+      await electronAPI.saveConfig(nextConfig);
+      const el = document.getElementById('save-status');
+      el.classList.add('show');
+      setTimeout(() => {
+        el.classList.remove('show');
+        window.close();
+      }, 900);
+    }
+
+    document.getElementById('openclaw-url').addEventListener('input', (e) => {
+      document.getElementById('ws-url-chip').textContent = computeWsUrl(e.target.value.trim());
+    });
+
+    const shortcutInput = document.getElementById('global-shortcut');
+    shortcutInput.addEventListener('focus', () => {
+      recordingShortcut = true;
+      shortcutInput.value = '按下快捷键组合…';
+    });
+    shortcutInput.addEventListener('blur', () => {
+      recordingShortcut = false;
+      if (!shortcutInput.dataset.value) shortcutInput.value = config.globalShortcut || 'CommandOrControl+Shift+D';
+    });
+    shortcutInput.addEventListener('keydown', (e) => {
+      if (!recordingShortcut) return;
+      e.preventDefault();
+      const modifiers = [];
+      if (e.ctrlKey || e.metaKey) modifiers.push('CommandOrControl');
+      if (e.shiftKey) modifiers.push('Shift');
+      if (e.altKey) modifiers.push('Alt');
+      const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+      if (!key || ['Control', 'Shift', 'Alt', 'Meta'].includes(key)) return;
+      const shortcut = [...modifiers, key].join('+');
+      shortcutInput.value = shortcut;
+      shortcutInput.dataset.value = shortcut;
+      shortcutInput.blur();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{
+  "name": "paper-assistant",
+  "version": "1.0.0",
+  "description": "桌面论文助手：每日最新论文查询、论文精读与学习总结",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "npx http-server . -p 4173 -c-1",
+    "smoke:test": "node smoke-test.js",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "dist": "npm run build:win",
+    "pack": "electron-builder --dir"
+  },
+  "keywords": [
+    "paper",
+    "assistant",
+    "research",
+    "academic",
+    "openclaw"
+  ],
+  "author": "大黄",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.9.1",
+    "ws": "^8.19.0"
+  },
+  "build": {
+    "appId": "com.dahuang.paper-assistant",
+    "productName": "Paper Assistant",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "settings.html",
+      "styles.css",
+      "app.js",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.icns"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paper Assistant"
+    }
+  }
+}
